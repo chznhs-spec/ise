@@ -3,6 +3,333 @@
 <head>
 <meta charset="UTF-8">
 <title>VLČR ISE - Docházka a zápisy</title>
+<style>
+  #prihlaseniObrazovka {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: radial-gradient(ellipse at center, #6da8d6 0%, #1c5aa3 60%, #0d3b73 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: "Segoe UI", Tahoma, Geneva, sans-serif;
+    z-index: 9999;
+  }
+  #prihlasovaciOkno {
+    width: 320px;
+    background-color: #f0f3f7;
+    border: 1px solid #4a6d8c;
+    border-radius: 7px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.6);
+    padding: 0;
+    overflow: hidden;
+  }
+  #titulek {
+    background: linear-gradient(180deg, #dbeafc 0%, #a8cdf0 30%, #6fa8e0 55%, #4a8fd6 60%, #2f7dcf 100%);
+    border-bottom: 1px solid #3f6fa8;
+    color: #10305a;
+    font-weight: bold;
+    font-size: 13px;
+    text-shadow: 0 1px 0 rgba(255,255,255,0.6);
+    padding: 6px 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  #titulekTlacitko {
+    background: linear-gradient(180deg, #f6a1a1, #d94f4f);
+    border: 1px solid #a32c2c;
+    border-radius: 3px;
+    color: #ffffff;
+    width: 20px;
+    height: 18px;
+    font-size: 12px;
+    line-height: 16px;
+    text-align: center;
+    font-weight: bold;
+  }
+  #telo {
+    padding: 18px 16px;
+    font-size: 12px;
+    color: #1c1c1c;
+    background: linear-gradient(180deg, #f7f9fb, #e6ecf2);
+  }
+  #prihlasovaciOkno input[type="password"] {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid #9fb4c7;
+    border-radius: 3px;
+    padding: 5px 6px;
+    font-family: "Segoe UI", Tahoma, Geneva, sans-serif;
+    font-size: 12px;
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.15);
+  }
+  #prihlasovaciOkno button {
+    font-family: "Segoe UI", Tahoma, Geneva, sans-serif;
+    font-size: 12px;
+    background: linear-gradient(180deg, #fdfeff 0%, #dcecfb 45%, #c2e0f7 50%, #9fcdf0 100%);
+    color: #1c3a5e;
+    border: 1px solid #6c9bc4;
+    border-radius: 3px;
+    padding: 4px 18px;
+    margin-top: 10px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.8);
+  }
+  #prihlasovaciOkno button:active {
+    background: linear-gradient(180deg, #9fcdf0 0%, #c2e0f7 50%, #dcecfb 100%);
+  }
+  #chybaHesla {
+    color: #a30000;
+    font-size: 11px;
+    margin-top: 6px;
+  }
+</style>
+</head>
+<body>
+
+<div id="prihlaseniObrazovka">
+  <div id="prihlasovaciOkno">
+    <div id="titulek">
+      <span>Přihlášení k systému</span>
+      <span id="titulekTlacitko">×</span>
+    </div>
+    <div id="telo">
+      <p>Zadejte heslo pro přístup na stránku VLČR ISE:</p>
+      <form onsubmit="return false;">
+        <input type="password" id="heslo" onkeydown="if(event.key==='Enter') overitHeslo();">
+        <div id="chybaHesla"></div>
+        <button onclick="overitHeslo()">OK</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div id="obsah" style="display:none;">
+
+<table>
+<tr>
+<td valign="top">
+<!-- Sem vložte logo kroužku (nahraďte src) -->
+<img src="logo.png" alt="Logo VLČR ISE" width="80" height="80">
+</td>
+<td valign="top">
+<h1>VLČR ISE</h1>
+</td>
+</tr>
+</table>
+
+<p>
+Toto je oficiální internetová stránka určená k zápisu docházky a probíraných témat na ISE.<br>
+V případě dotazů nás neváhejte kontaktovat prostřednictvím internetové pošty na adresu info@vzdelanylid.cz.
+</p>
+
+<hr>
+
+<h2>Zápis docházky a probíraných témat</h2>
+
+
+<p id="stavPripojeni"><i>Načítám data z tabulky...</i></p>
+
+<h3>Nový zápis</h3>
+
+<form onsubmit="return false;">
+
+<p>
+Datum: <input type="date" id="datum">
+</p>
+
+<p>
+Probíraná témata:<br>
+<textarea id="temata" rows="4" cols="60"></textarea>
+</p>
+
+<p>
+Docházka:<br>
+<div id="clenoveSeznam"></div>
+</p>
+
+<p>
+Přidat nového člena: <input type="text" id="novyClen">
+<button onclick="pridatClena()">Přidat člena</button>
+</p>
+
+<p>
+<button onclick="ulozitZapis()">Uložit zápis</button>
+<span id="stavUlozeni"></span>
+</p>
+
+</form>
+
+<hr>
+
+<h3>Historie zápisů <button onclick="nacistData()">Obnovit</button></h3>
+
+<div id="historie">Načítám...</div>
+
+</div>
+
+<script>
+const HESLO = 'CVUT_FEL_Edizon';
+
+function overitHeslo() {
+  const zadane = document.getElementById('heslo').value;
+  const chyba = document.getElementById('chybaHesla');
+  if (zadane === HESLO) {
+    sessionStorage.setItem('vlcr_ise_prihlasen', 'ano');
+    document.getElementById('prihlaseniObrazovka').style.display = 'none';
+    document.getElementById('obsah').style.display = 'block';
+    nacistData();
+  } else {
+    chyba.textContent = 'Nesprávné heslo. Zkuste to znovu.';
+  }
+}
+
+if (sessionStorage.getItem('vlcr_ise_prihlasen') === 'ano') {
+  document.getElementById('prihlaseniObrazovka').style.display = 'none';
+  document.getElementById('obsah').style.display = 'block';
+}
+
+// Sem vložte URL vašeho nasazeného Google Apps Script Web App (končí na /exec)
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyPKgVpPxtOfTGaRwbnIsfQIt5woeDivL2hMZeHhH2XI6eAklQmoj-wtxcEyGnE-qYr/exec';
+
+let clenove = [];
+let zapisy = [];
+
+async function nacistData() {
+  const stav = document.getElementById('stavPripojeni');
+  stav.innerHTML = '<i>Načítám data z tabulky...</i>';
+  try {
+    const res = await fetch(SCRIPT_URL);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    clenove = data.clenove || [];
+    zapisy = (data.zapisy || []).sort((a, b) => a.datum < b.datum ? 1 : -1);
+    stav.innerHTML = '<i>Připojeno k Google Sheets.</i>';
+  } catch (e) {
+    console.error(e);
+    stav.innerHTML = '<b>Nepodařilo se načíst data z Google Sheets. Zkontrolujte SCRIPT_URL a nastavení sdílení skriptu (Deploy > Who has access > Anyone).</b>';
+  }
+  vykreslitCleny();
+  vykreslitHistorii();
+}
+
+async function odeslat(payload) {
+  try {
+    const res = await fetch(SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    return res.ok;
+  } catch (e) {
+    console.error(e);
+    return false;
+  }
+}
+
+function vykreslitCleny() {
+  const div = document.getElementById('clenoveSeznam');
+  if (clenove.length === 0) {
+    div.innerHTML = '<i>Zatím nejsou přidáni žádní členové. Přidejte je níže.</i>';
+    return;
+  }
+  let html = '';
+  for (const jmeno of clenove) {
+    const id = 'prit_' + jmeno.replace(/[^a-zA-Z0-9]/g, '_');
+    html += '<input type="checkbox" id="' + id + '" name="pritomny" value="' + jmeno + '" checked> ';
+    html += '<label for="' + id + '">' + jmeno + '</label> ';
+    html += '<button onclick="odebratClena(\'' + jmeno.replace(/'/g, "\\'") + '\')">Odebrat</button><br>';
+  }
+  div.innerHTML = html;
+}
+
+async function pridatClena() {
+  const input = document.getElementById('novyClen');
+  const jmeno = input.value.trim();
+  if (!jmeno) return;
+  if (!clenove.includes(jmeno)) {
+    input.disabled = true;
+    await odeslat({ action: 'addClen', jmeno: jmeno });
+    input.disabled = false;
+    await nacistData();
+  }
+  input.value = '';
+}
+
+async function odebratClena(jmeno) {
+  await odeslat({ action: 'removeClen', jmeno: jmeno });
+  await nacistData();
+}
+
+async function ulozitZapis() {
+  const datum = document.getElementById('datum').value;
+  const temata = document.getElementById('temata').value.trim();
+  const stav = document.getElementById('stavUlozeni');
+
+  if (!datum) {
+    stav.textContent = ' Vyplňte prosím datum.';
+    return;
+  }
+
+  const checkboxy = document.querySelectorAll('input[name="pritomny"]');
+  const dochazka = {};
+  checkboxy.forEach(cb => {
+    dochazka[cb.value] = cb.checked;
+  });
+
+  const zapis = {
+    id: Date.now().toString(),
+    datum: datum,
+    temata: temata,
+    dochazka: dochazka
+  };
+
+  stav.textContent = ' Ukládám...';
+  const ok = await odeslat({ action: 'addZapis', zapis: zapis });
+  stav.textContent = ok ? ' Uloženo.' : ' Chyba při ukládání - zkontrolujte SCRIPT_URL.';
+
+  document.getElementById('temata').value = '';
+  await nacistData();
+}
+
+async function smazatZapis(id) {
+  await odeslat({ action: 'removeZapis', id: id });
+  await nacistData();
+}
+
+function vykreslitHistorii() {
+  const div = document.getElementById('historie');
+  if (zapisy.length === 0) {
+    div.innerHTML = '<i>Zatím nejsou žádné zápisy.</i>';
+    return;
+  }
+
+  let html = '<table border="1" cellpadding="5">';
+  html += '<tr><th>Datum</th><th>Témata</th><th>Přítomní</th><th>Nepřítomní</th><th></th></tr>';
+
+  for (const z of zapisy) {
+    const pritomni = Object.keys(z.dochazka).filter(j => z.dochazka[j]);
+    const nepritomni = Object.keys(z.dochazka).filter(j => !z.dochazka[j]);
+    html += '<tr>';
+    html += '<td>' + z.datum + '</td>';
+    html += '<td>' + (z.temata || '-') + '</td>';
+    html += '<td>' + (pritomni.join(', ') || '-') + '</td>';
+    html += '<td>' + (nepritomni.join(', ') || '-') + '</td>';
+    html += '<td><button onclick="smazatZapis(\'' + z.id + '\')">Smazat</button></td>';
+    html += '</tr>';
+  }
+
+  html += '</table>';
+  div.innerHTML = html;
+}
+</script>
+
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<title>VLČR ISE - Docházka a zápisy</title>
 </head>
 <body>
 
