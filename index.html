@@ -26,9 +26,10 @@ Toto je oficiální internetová stránka určená k zápisu docházky a probír
 
 <h2>Zápis docházky a probíraných témat</h2>
 
-<p><i>Poznámka: údaje se ukládají v tomto prohlížeči na tomto počítači (localStorage).
-Pokud otevřete stránku v jiném prohlížeči nebo na jiném počítači, uvidíte prázdný zápis.
-Soubor prosím nepřesouvejte pryč z tohoto umístění a otevírejte ho vždy stejným prohlížečem.</i></p>
+<p><i>Poznámka: údaje se ukládají do sdíleného Google Sheets - uvidí a bude moct
+zapisovat kdokoliv, kdo má tuto stránku a přístup k internetu.</i></p>
+
+<p id="stavPripojeni"><i>Načítám data z tabulky...</i></p>
 
 <h3>Nový zápis</h3>
 
@@ -62,29 +63,47 @@ Přidat nového člena: <input type="text" id="novyClen">
 
 <hr>
 
-<h3>Historie zápisů</h3>
+<h3>Historie zápisů <button onclick="nacistData()">Obnovit</button></h3>
 
 <div id="historie">Načítám...</div>
 
 <script>
+// Sem vložte URL vašeho nasazeného Google Apps Script Web App (končí na /exec)
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyPKgVpPxtOfTGaRwbnIsfQIt5woeDivL2hMZeHhH2XI6eAklQmoj-wtxcEyGnE-qYr/exec';
+
 let clenove = [];
 let zapisy = [];
 
-function nacistData() {
+async function nacistData() {
+  const stav = document.getElementById('stavPripojeni');
+  stav.innerHTML = '<i>Načítám data z tabulky...</i>';
   try {
-    const c = localStorage.getItem('vlcr_ise_clenove');
-    clenove = c ? JSON.parse(c) : [];
+    const res = await fetch(SCRIPT_URL);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    clenove = data.clenove || [];
+    zapisy = (data.zapisy || []).sort((a, b) => a.datum < b.datum ? 1 : -1);
+    stav.innerHTML = '<i>Připojeno k Google Sheets.</i>';
   } catch (e) {
-    clenove = [];
-  }
-  try {
-    const z = localStorage.getItem('vlcr_ise_zapisy');
-    zapisy = z ? JSON.parse(z) : [];
-  } catch (e) {
-    zapisy = [];
+    console.error(e);
+    stav.innerHTML = '<b>Nepodařilo se načíst data z Google Sheets. Zkontrolujte SCRIPT_URL a nastavení sdílení skriptu (Deploy > Who has access > Anyone).</b>';
   }
   vykreslitCleny();
   vykreslitHistorii();
+}
+
+async function odeslat(payload) {
+  try {
+    const res = await fetch(SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    return res.ok;
+  } catch (e) {
+    console.error(e);
+    return false;
+  }
 }
 
 function vykreslitCleny() {
@@ -103,33 +122,25 @@ function vykreslitCleny() {
   div.innerHTML = html;
 }
 
-function ulozitCleny() {
-  try {
-    localStorage.setItem('vlcr_ise_clenove', JSON.stringify(clenove));
-  } catch (e) {
-    console.error('Chyba při ukládání členů', e);
-  }
-}
-
-function pridatClena() {
+async function pridatClena() {
   const input = document.getElementById('novyClen');
   const jmeno = input.value.trim();
   if (!jmeno) return;
   if (!clenove.includes(jmeno)) {
-    clenove.push(jmeno);
-    ulozitCleny();
-    vykreslitCleny();
+    input.disabled = true;
+    await odeslat({ action: 'addClen', jmeno: jmeno });
+    input.disabled = false;
+    await nacistData();
   }
   input.value = '';
 }
 
-function odebratClena(jmeno) {
-  clenove = clenove.filter(j => j !== jmeno);
-  ulozitCleny();
-  vykreslitCleny();
+async function odebratClena(jmeno) {
+  await odeslat({ action: 'removeClen', jmeno: jmeno });
+  await nacistData();
 }
 
-function ulozitZapis() {
+async function ulozitZapis() {
   const datum = document.getElementById('datum').value;
   const temata = document.getElementById('temata').value.trim();
   const stav = document.getElementById('stavUlozeni');
@@ -152,29 +163,17 @@ function ulozitZapis() {
     dochazka: dochazka
   };
 
-  zapisy.push(zapis);
-  zapisy.sort((a, b) => a.datum < b.datum ? 1 : -1);
-
-  try {
-    localStorage.setItem('vlcr_ise_zapisy', JSON.stringify(zapisy));
-    stav.textContent = ' Uloženo.';
-  } catch (e) {
-    stav.textContent = ' Chyba při ukládání.';
-    console.error(e);
-  }
+  stav.textContent = ' Ukládám...';
+  const ok = await odeslat({ action: 'addZapis', zapis: zapis });
+  stav.textContent = ok ? ' Uloženo.' : ' Chyba při ukládání - zkontrolujte SCRIPT_URL.';
 
   document.getElementById('temata').value = '';
-  vykreslitHistorii();
+  await nacistData();
 }
 
-function smazatZapis(id) {
-  zapisy = zapisy.filter(z => z.id !== id);
-  try {
-    localStorage.setItem('vlcr_ise_zapisy', JSON.stringify(zapisy));
-  } catch (e) {
-    console.error(e);
-  }
-  vykreslitHistorii();
+async function smazatZapis(id) {
+  await odeslat({ action: 'removeZapis', id: id });
+  await nacistData();
 }
 
 function vykreslitHistorii() {
