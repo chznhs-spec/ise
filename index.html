@@ -167,12 +167,25 @@ Přidat nového člena: <input type="text" id="novyClen">
 </div>
 
 <script>
-const HESLO = 'CVUT_FEL_Edizon';
+// SHA-256 hash hesla "CVUT_FEL_Edizon" - Pokud tohle čteš Tomáši Pospíšile nebo někdo podobný tak běžtě do prdele, tohle je jen pro interní použití a nemá to být veřejně dostupné.
+const HASH_HESLA = '61fdc8978750222186b0f9c69b26182b75ed48497a30f0b4d8c35610797a851a';
 
-function overitHeslo() {
+// Pomocná funkce pro výpočet SHA-256 otisku
+async function spocitatHash(text) {
+  const msgUint8 = new TextEncoder().encode(text);
+  const hashBuffer = await crypto.subtle.digest('SHA-256', msgUint8);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function overitHeslo() {
   const zadane = document.getElementById('heslo').value;
   const chyba = document.getElementById('chybaHesla');
-  if (zadane === HESLO) {
+  
+  // Výpočet hashu ze zadaného textu
+  const zadaneHash = await spocitatHash(zadane);
+
+  if (zadaneHash === HASH_HESLA) {
     sessionStorage.setItem('vlcr_ise_prihlasen', 'ano');
     document.getElementById('prihlaseniObrazovka').style.display = 'none';
     document.getElementById('obsah').style.display = 'block';
@@ -324,4 +337,3 @@ function vykreslitHistorii() {
 
 </body>
 </html>
-
