@@ -1,0 +1,109 @@
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  line-height: 1.5;
+  color: #111;
+  background: #fff;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top, 0px) + 16px) 16px calc(env(safe-area-inset-bottom, 0px) + 24px);
+}
+
+.hlavicka {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.hlavicka-logo {
+  width: 72px;
+  height: auto;
+  flex-shrink: 0;
+}
+
+.hlavicka h1,
+.hlavicka h2 {
+  margin: 0.15em 0;
+}
+
+h3 {
+  margin-top: 0.6em;
+  margin-bottom: 0.4em;
+}
+
+.form-radek {
+  margin-bottom: 12px;
+}
+
+.form-radek label {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.form-radek input {
+  padding: 6px 8px;
+  min-width: 240px;
+}
+
+.chyba {
+  color: #b00020;
+}
+
+.svg-wrapper {
+  overflow-x: auto;
+  margin: 16px 0;
+}
+
+.moznosti {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 16px 0;
+}
+
+.moznost-radek {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.moznost-radek input {
+  margin-top: 4px;
+}
+
+.navigace-tlacitka {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.navigace-matice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0;
+}
+
+.navigace-matice button {
+  min-width: 38px;
+  padding: 4px 6px;
+}
+
+.navigace-matice button.aktivni {
+  font-weight: bold;
+  border: 2px solid #111;
+}
+
+button {
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+.rozbor-polozka {
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #ddd;
+}
+
+.spravne { color: #0a7a28; }
+.spatne { color: #b00020; }

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Vstupní test – VLČR ISE</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <header class="hlavicka">
+    <img src="logo_VLCR.png" alt="Logo VLČR" class="hlavicka-logo">
+    <div>
+      <h1>Vzdělaný lid České republiky</h1>
+      <h2>Intenzívní samostudium elektrotechniky</h2>
+    </div>
+  </header>
+
+  <hr>
+
+  <main>
+    <h3>Vstupní test z elektrotechniky</h3>
+    <p>
+      Přihlášen: <strong id="prihlaseny-uzivatel"></strong> |
+      <button type="button" id="btn-odhlasit">Odhlásit</button>
+    </p>
+    <p>
+      Test obsahuje 20 úloh, v každé je právě jedna správná odpověď (A–D).
+      Mezi úlohami se můžete libovolně přepínat a odpovědi měnit.
+      Hodnocení se zobrazí až po odevzdání testu.
+    </p>
+
+    <hr>
+
+    <div id="karta-ulohy"></div>
+
+    <nav id="ovladaci-panel">
+      <div class="navigace-tlacitka">
+        <button type="button" id="btn-predchozi">« Předchozí</button>
+        <button type="button" id="btn-dalsi">Další »</button>
+      </div>
+
+      <div id="matice-otazek" class="navigace-matice"></div>
+      <p id="stav-odpovedi"></p>
+      <p><button type="button" id="btn-odevzdat">Odevzdat test</button></p>
+    </nav>
+  </main>
+
+  <hr>
+
+  <footer>
+    <p>Kontakt: info@vzdelanylid.cz</p>
+  </footer>
+
+  <script src="auth.js"></script>
+  <script src="otazky.js"></script>
+  <script src="test.js"></script>
+</body>
+</html>

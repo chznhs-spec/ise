@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Administrace – VLČR ISE</title>
+  <link rel="stylesheet" href="../testy-pro-nove-lidi/test-pro-blble-humace/styles.css">
+  <style>
+    .tabulka-wrapper { overflow-x: auto; margin: 12px 0; }
+    table.vysledky { border-collapse: collapse; width: 100%; }
+    table.vysledky th,
+    table.vysledky td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; white-space: nowrap; }
+    table.vysledky th { background: #f4f4f4; }
+    #filtr { padding: 6px 8px; min-width: 240px; }
+    .upozorneni { border: 1px solid #b00020; padding: 8px 10px; color: #b00020; }
+  </style>
+</head>
+<body>
+
+  <header class="hlavicka">
+    <img src="../testy-pro-nove-lidi/test-pro-blble-humace/logo_VLCR.png" alt="Logo VLČR" class="hlavicka-logo">
+    <div>
+      <h1>Vzdělaný lid České republiky</h1>
+      <h2>Intenzívní samostudium elektrotechniky – administrace</h2>
+    </div>
+  </header>
+
+  <hr>
+
+  <main>
+    <section id="admin-login">
+      <h3>Přihlášení administrátora</h3>
+      <form id="admin-form">
+        <div class="form-radek">
+          <label for="admin-heslo">Administrátorské heslo</label>
+          <input type="password" id="admin-heslo" required autocomplete="current-password">
+        </div>
+        <p><button type="submit" id="btn-admin-login">Přihlásit</button></p>
+        <p id="admin-stav"></p>
+      </form>
+    </section>
+
+    <section id="admin-panel" hidden>
+      <div id="blok-seznam">
+        <h3>Výsledky testů</h3>
+        <p>
+          <input type="search" id="filtr" placeholder="Hledat uživatele…">
+          <button type="button" id="btn-obnovit">Obnovit</button>
+          <button type="button" id="btn-admin-odhlasit">Odhlásit</button>
+        </p>
+        <p id="souhrn"></p>
+        <div id="seznam"></div>
+      </div>
+
+      <div id="blok-detail" hidden>
+        <p><button type="button" id="btn-zpet">« Zpět na seznam</button></p>
+        <div id="detail"></div>
+      </div>
+    </section>
+  </main>
+
+  <hr>
+
+  <footer>
+    <p>Kontakt: info@vzdelanylid.cz</p>
+  </footer>
+
+  <script src="../testy-pro-nove-lidi/test-pro-blble-humace/auth.js"></script>
+  <script src="../testy-pro-nove-lidi/test-pro-blble-humace/otazky.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

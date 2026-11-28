@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Přihlášení – VLČR ISE</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <header class="hlavicka">
+    <img src="logo_VLCR.png" alt="Logo VLČR" class="hlavicka-logo">
+    <div>
+      <h1>Vzdělaný lid České republiky</h1>
+      <h2>Intenzívní samostudium elektrotechniky</h2>
+    </div>
+  </header>
+
+  <hr>
+
+  <main>
+    <h3>Přihlášení do vstupního testu</h3>
+    <p>Zadejte uživatelské jméno a heslo přidělené organizátorem testu.</p>
+
+    <form id="login-form">
+      <div class="form-radek">
+        <label for="uzivatel">Uživatelské jméno</label>
+        <input type="text" id="uzivatel" name="uzivatel" required autocomplete="username">
+      </div>
+
+      <div class="form-radek">
+        <label for="heslo">Heslo</label>
+        <input type="password" id="heslo" name="heslo" required autocomplete="current-password">
+      </div>
+
+      <p><button type="submit" id="btn-login">Přihlásit se do testu</button></p>
+      <p id="login-stav"></p>
+    </form>
+  </main>
+
+  <hr>
+
+  <footer>
+    <p>Kontakt: info@vzdelanylid.cz</p>
+  </footer>
+
+  <script src="auth.js"></script>
+</body>
+</html>
